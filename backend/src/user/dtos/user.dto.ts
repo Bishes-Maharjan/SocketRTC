@@ -3,6 +3,7 @@ import {
   IsEmail,
   IsString,
   IsStrongPassword,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -18,6 +19,9 @@ export class SignUpDTO {
   @IsString()
   @MinLength(5)
   @MaxLength(50)
+  @Matches(/^[A-Za-z\s]+$/, {
+    message: 'Full name can only contain letters and spaces',
+  })
   fullName: string;
 
   @ApiProperty({ type: String, required: true, example: '123' })
@@ -29,6 +33,8 @@ export class SignUpDTO {
 
   @ApiProperty({ type: String, required: true, example: '123' })
   @IsString()
+  @MinLength(0)
+  @MaxLength(50)
   image: string;
 }
 
@@ -84,5 +90,7 @@ export class OnBoardingDTO {
 
   @ApiProperty({ type: String, required: true, example: 'Nepal' })
   @IsString()
+  @MinLength(0)
+  @MaxLength(50)
   image: string;
 }

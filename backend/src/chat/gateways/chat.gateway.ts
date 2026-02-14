@@ -116,6 +116,9 @@ export class ChatGateway
         `User [${userId},${user.email}] joined personal room: ${userRoom}`,
       );
 
+      // Broadcast online users to all clients
+      this.server.emit('online-users', Array.from(this.userSockets.keys()));
+
       console.log('User Socket', this.userSockets);
       console.log('\n===End of Handle Connection===');
     }
@@ -131,6 +134,9 @@ export class ChatGateway
       if (this.userSockets.get(userId)?.size === 0) {
         this.userSockets.delete(userId);
       }
+      
+      // Broadcast updated online users to all clients
+      this.server.emit('online-users', Array.from(this.userSockets.keys()));
     }
 
     // Clean up room tracking
@@ -139,9 +145,6 @@ export class ChatGateway
     client.disconnect();
   }
 
-  // /**
-  //  * Check if a user is currently in a specific room
-  //  */
   // private isUserInRoom(userId: string, roomId: string): boolean {
   //   const userSocketIds = this.userSockets.get(userId);
   //   if (!userSocketIds) return false;
@@ -156,9 +159,7 @@ export class ChatGateway
   //   return false;
   // }
 
-  /**
-   * Alternative: Use Socket.io's built-in room checking
-   */
+  // Alternative: Use Socket.io's built-in room checking
   private async isUserInRoomNative(
     userId: string,
     roomId: string,
@@ -171,9 +172,8 @@ export class ChatGateway
     return !!result;
   }
 
-  /**
-   * Get all users currently in a room
-   */
+  // Get all users currently in a room
+   
   private async getUsersInRoom(roomId: string): Promise<string[]> {
     const socketsInRoom = await this.server.in(roomId).fetchSockets();
 
@@ -189,9 +189,8 @@ export class ChatGateway
     return Array.from(userIds);
   }
 
-  /**
-   * Get count of users in a room
-   */
+ // Get count of users in a room
+   
   private async getRoomUserCount(roomId: string): Promise<number> {
     const users = await this.getUsersInRoom(roomId);
     return users.length;

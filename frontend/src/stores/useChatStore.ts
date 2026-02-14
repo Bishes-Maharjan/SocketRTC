@@ -28,6 +28,10 @@ interface ChatStore {
   currentRoomId: string | null;
   setCurrentRoomId: (roomId: string | null) => void;
   
+  // Online users
+  onlineUsers: Set<string>;
+  setOnlineUsers: (users: string[]) => void;
+  
   // Actions - Messages
   addMessage: (roomId: string, message: Message) => void;
   addMessages: (roomId: string, messages: Message[], page?: number, hasMore?: boolean) => void;
@@ -57,6 +61,7 @@ interface ChatStore {
   getMessages: (roomId: string) => Message[];
   getChat: (chatId: string) => ChatRoom | undefined;
   isTyping: (roomId: string, userId: string) => boolean;
+  isUserOnline: (userId: string) => boolean;
 }
 
 export const useChatStore = create<ChatStore>((set, get) => ({
@@ -70,8 +75,11 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   loadingMessages: {},
   loadingChats: false,
   currentRoomId: null,
+  onlineUsers: new Set(),
 
   setCurrentRoomId: (roomId) => set({ currentRoomId: roomId }),
+  
+  setOnlineUsers: (users) => set({ onlineUsers: new Set(users) }),
 
   // Messages Actions
   addMessage: (roomId, message) => {
@@ -434,6 +442,10 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   isTyping: (roomId, userId) => {
     const typingSet = get().typingUsers[roomId];
     return typingSet ? typingSet.has(userId) : false;
+  },
+
+  isUserOnline: (userId) => {
+    return get().onlineUsers.has(userId);
   },
 }));
 

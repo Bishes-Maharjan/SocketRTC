@@ -47,7 +47,7 @@ const OnboardingForm = ({
     location: authUser?.location || "",
     image: authUser?.image || '/uploads/avatar.jpg'
   }));
-
+console.log('This is formState: ',formState);
   const [errors, setErrors] = useState({
     fullName: "",
     location: "",
@@ -163,12 +163,13 @@ const OnboardingForm = ({
                     }}
                   />
                 </label>
-                {imageCount >= 1 && authUser?.image && (
+                {imageCount >= 1 && (
                   <button
                     type="button"
                     disabled={isLoading}
                     onClick={() => {
-                      setFormState({ ...formState, image: authUser?.image });
+                      setFormState({ ...formState, image: authUser?.image || '/uploads/avatar.jpg' });
+                      setImageCount(0);
                     }}
                     className="btn btn-sm btn-ghost"
                   >

@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/auth/AuthProvider';
-import IncomingCallModal from '@/components/IncomingCallModal';
+import IncomingCallModal from '@/components/Chat/IncomingCallModal';
 import Navbar from '@/components/Navbar';
 import PageLoader from '@/components/PageLoader';
 import Sidebar from '@/components/Sidebar';
@@ -158,17 +158,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           isOpen={!!incomingCall}
           callerName={incomingCall?.callerName || 'Someone'}
           roomId={incomingCall?.roomId || ''}
-          // callerId={incomingCall?.from || ''} // Unused
+          // callerId={incomingCall?.from || ''} 
           image={getImage(incomingCall?.image)}
           onPickUp={handlePickUp}
           onReject={handleRejectCall}
         />
         
-        <div className="flex h-screen bg-gray-50">
+        <div className="flex h-screen bg-base-100">
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-hidden">
             <Navbar />
-            <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+            <main className="flex-1 overflow-x-hidden overflow-y-auto bg-base-100">
               {children}
             </main>
           </div>
@@ -191,7 +191,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         onReject={handleRejectCall}
       />
       
-      <div className="flex flex-col min-h-screen bg-gray-50">
+      <div className="flex flex-col min-h-screen bg-base-100">
         {shouldShowNavbar && <Navbar />}
         <div className="flex-1 overflow-hidden">
           {children}

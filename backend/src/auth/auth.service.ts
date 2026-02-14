@@ -3,7 +3,6 @@
 import {
   BadRequestException,
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -20,7 +19,7 @@ import { User, UserDocument } from 'src/user/model/user.model';
 export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
-private uploadService: UploadService, 
+    private uploadService: UploadService,
     private jwt: JwtService,
   ) {}
 
@@ -29,11 +28,9 @@ private uploadService: UploadService,
       email: userDto.email,
       isDeleted: false,
     });
-
     if (existingUser) {
       throw new BadRequestException('User already exists');
     }
-
     const user: UserDocument = new this.userModel(userDto);
     await user.save();
     return this.generateJwtToken(user.id, user.email);
@@ -52,25 +49,23 @@ private uploadService: UploadService,
     return this.generateJwtToken(user.id, user.email);
   }
 
-   async createGoogleUser(googleUserDto: GoogleUser) {
+  async createGoogleUser(googleUserDto: GoogleUser) {
     let user = await this.userModel
       .findOne({ email: googleUserDto.email })
       .exec();
-
     if (!user) {
       // Download and save Google profile image
-      let localImagePath = "";
+      let localImagePath = '';
       if (googleUserDto.picture) {
         try {
           localImagePath = await this.uploadService.downloadAndSaveImage(
-            googleUserDto.picture
+            googleUserDto.picture,
           );
         } catch (error) {
           console.error('Failed to download Google profile image:', error);
           // Continue without image rather than failing
         }
       }
-
       user = new this.userModel({
         email: googleUserDto.email,
         fullName: googleUserDto.name,
@@ -79,17 +74,20 @@ private uploadService: UploadService,
       });
       await user.save();
     }
-
-    if (!user)
-      throw new InternalServerErrorException(
-        'something went wrong in creategoogle user',
-      );
-
     const token = this.generateJwtToken(user.id, user.email);
-
     return token;
   }
 
+  async fixForAllGoogleImage() {
+    const user = await this.userModel.find({ provider: 'google' });
+    if (!user) return { message: 'No users found' };
+    user.forEach(async (user) => {
+      if (user.image?.includes('uploads')) return;
+      const image = await this.uploadService.downloadAndSaveImage(user.image!);
+      user.image = image;
+      await user.save();
+    });
+  }
   async getMe(id: string) {
     const user = await this.userModel.findById(id);
     if (!user) return { message: 'Unauthenticated' };

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamify - Physical DFD Viewer</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f7;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            height: 80vh;
+            overflow: auto;
+            position: relative;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 1400px;
+            justify-content: flex-start;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        /* === CODE VIEW === */
+        .code-container {
+            width: 100%;
+            max-width: 1400px;
+            margin-top: 30px;
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 20px;
+            color: #ccc;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: #1e1e1e;
+            color: #a9b7c6;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-family: monospace;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        /* === CUSTOM STYLES === */
+        .node foreignObject { overflow: visible; }
+        
+        div.gane-store {
+            display: flex;
+            flex-direction: row;
+            background-color: #dae8fc;
+            border-top: 2px solid #6c8ebf;
+            border-bottom: 2px solid #6c8ebf;
+            border-left: 2px solid #6c8ebf;
+            border-right: none; 
+            color: black;
+            font-family: sans-serif;
+            width: 100%; height: 100%;
+            box-sizing: border-box; min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Streamify - Physical DFD Level 1</h1>
+    
+    <div class="controls">
+        <button onclick="zoomIn()">Zoom In (+)</button>
+        <button onclick="zoomOut()">Zoom Out (-)</button>
+        <button onclick="resetZoom()">Reset</button>
+        <button onclick="scrollToCode()">View Mermaid Code</button>
+    </div>
+
+    <div class="container">
+        <div class="mermaid" id="diagram">
+%%{init: {
+  'theme': 'base', 
+  'themeVariables': { 'primaryColor': '#fff2cc', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#fff'},
+  'flowchart': { 'curve': 'stepAfter', 'htmlLabels': true, 'nodeSpacing': 40, 'rankSpacing': 80, 'padding': 0 }
+}}%%
+flowchart LR
+    %% ================= STYLES =================
+    classDef process fill:#fff2cc,stroke:#d6ae22,stroke-width:2px,color:#000,rx:5,ry:5,padding:10px;
+    classDef store fill:none,stroke:none,color:#000,width:100%;
+    classDef entity fill:none,stroke:none,color:#000;
+
+    %% ================= NODES =================
+    User["<div class='user-node' style='padding:60px 20px;background:#e1d5e7;border:2px solid #9673a6;text-align:center;font-weight:bold;'> <br><br><br>USER<br><span style='font-weight:normal;font-size:12px'>Web Browser</span><br><br><br> </div>"]:::entity
+
+    P1("<b>1.0 AUTH</b>"):::process
+    P2("<b>2.0 USER</b>"):::process
+    P3("<b>3.0 FRIEND</b>"):::process
+    P4("<b>4.0 CHAT</b>"):::process
+    P5("<b>5.0 MESSAGE</b>"):::process
+    P6("<b>6.0 TRANSLATE</b>"):::process
+    P7("<b>7.0 VIDEO</b>"):::process
+    P8("<b>8.0 NOTIFY</b>"):::process
+    P9("<b>9.0 UPLOAD</b>"):::process
+
+    D1["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D1</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>users</div></div>"]:::store
+    D5["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D5</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>uploads</div></div>"]:::store
+    D4["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D4</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>requests</div></div>"]:::store
+    D2["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D2</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>chats</div></div>"]:::store
+    D3["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D3</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>messages</div></div>"]:::store
+
+    Google["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>GOOGLE</div>"]:::entity
+    Libre["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>LIBRE</div>"]:::entity
+
+    User -- "Login/Signup" --> P1
+    P1 -- "Token" --> User
+    P1 <-->|OAuth| Google
+    P1 -- "Create" --> D1
+    P1 -->|Avatar| P9
+    P9 -->|Path| P1
+    P9 -->|File| D5
+
+    User -- "Profile Req" --> P2
+    P2 -- "Profile Data" --> User
+    P2 <-->|Read/Upd| D1
+    
+    User -- "Friend Req" --> P3
+    P3 -- "Friend List" --> User
+    P3 <-->|Access| D1
+    P3 <-->|Reqs| D4
+    
+    User -- "Get Notify" --> P8
+    P8 -- "Notif Data" --> User
+    P8 <-->|Read| D4
+    
+    User -- "Get Chats" --> P4
+    P4 -- "Chat List" --> User
+    P4 <-->|Access| D2
+    P4 -->|LastMsg| D3
+    
+    User <-->|WebRTC| P7
+    P7 -- "Verify" --> D2
+
+    User <-->|WebSocket| P5
+    P5 <-->|Msgs| D3
+    P5 <--> P6
+    P6 <-->|Translate| Libre
+        </div>
+    </div>
+
+    <div class="code-container" id="code-section">
+        <h3>Mermaid Code</h3>
+        <textarea readonly>
+%%{init: {
+  'theme': 'base', 
+  'themeVariables': { 'primaryColor': '#fff2cc', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#fff'},
+  'flowchart': { 'curve': 'stepAfter', 'htmlLabels': true, 'nodeSpacing': 40, 'rankSpacing': 80, 'padding': 0 }
+}}%%
+flowchart LR
+    classDef process fill:#fff2cc,stroke:#d6ae22,stroke-width:2px,color:#000,rx:5,ry:5,padding:10px;
+    classDef store fill:none,stroke:none,color:#000,width:100%;
+    classDef entity fill:none,stroke:none,color:#000;
+
+    User["<div class='user-node' style='padding:60px 20px;background:#e1d5e7;border:2px solid #9673a6;text-align:center;font-weight:bold;'> <br><br><br>USER<br><span style='font-weight:normal;font-size:12px'>Web Browser</span><br><br><br> </div>"]:::entity
+
+    P1("<b>1.0 AUTH</b>"):::process
+    P2("<b>2.0 USER</b>"):::process
+    P3("<b>3.0 FRIEND</b>"):::process
+    P4("<b>4.0 CHAT</b>"):::process
+    P5("<b>5.0 MESSAGE</b>"):::process
+    P6("<b>6.0 TRANSLATE</b>"):::process
+    P7("<b>7.0 VIDEO</b>"):::process
+    P8("<b>8.0 NOTIFY</b>"):::process
+    P9("<b>9.0 UPLOAD</b>"):::process
+
+    D1["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D1</div><div style='padding:10px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>users</div></div>"]:::store
+    D5["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D5</div><div style='padding:10px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>uploads</div></div>"]:::store
+    D4["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D4</div><div style='padding:10px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>requests</div></div>"]:::store
+    D2["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D2</div><div style='padding:10px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>chats</div></div>"]:::store
+    D3["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D3</div><div style='padding:10px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>messages</div></div>"]:::store
+
+    Google["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>GOOGLE</div>"]:::entity
+    Libre["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>LIBRE</div>"]:::entity
+
+    User -- "Login/Signup" --> P1
+    P1 -- "Token" --> User
+    P1 <-->|OAuth| Google
+    P1 -- "Create" --> D1
+    P1 -->|Avatar| P9
+    P9 -->|Path| P1
+    P9 -->|File| D5
+
+    User -- "Profile Req" --> P2
+    P2 -- "Profile Data" --> User
+    P2 <-->|Read/Upd| D1
+    
+    User -- "Friend Req" --> P3
+    P3 -- "Friend List" --> User
+    P3 <-->|Access| D1
+    P3 <-->|Reqs| D4
+    
+    User -- "Get Notify" --> P8
+    P8 -- "Notif Data" --> User
+    P8 <-->|Read| D4
+    
+    User -- "Get Chats" --> P4
+    P4 -- "Chat List" --> User
+    P4 <-->|Access| D2
+    P4 -->|LastMsg| D3
+    
+    User <-->|WebRTC| P7
+    P7 -- "Verify" --> D2
+
+    User <-->|WebSocket| P5
+    P5 <-->|Msgs| D3
+    P5 <--> P6
+    P6 <-->|Translate| Libre
+        </textarea>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, securityLevel: 'loose' });
+        function zoomIn() { updateZoom(0.1); }
+        function zoomOut() { updateZoom(-0.1); }
+        function resetZoom() { document.querySelector('#diagram svg').style.transform = 'scale(1)'; }
+        function updateZoom(delta) {
+            const el = document.querySelector('#diagram svg');
+            if(el) {
+                const current = parseFloat(el.style.transform.replace('scale(','')) || 1;
+                el.style.transform = `scale(${current + delta})`;
+            }
+        }
+        function scrollToCode() { document.getElementById('code-section').scrollIntoView({behavior: 'smooth'}); }
+    </script>
+</body>
+</html>

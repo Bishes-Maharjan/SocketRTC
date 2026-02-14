@@ -83,6 +83,13 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         setIsConnected(false);
       });
 
+      // Listen for online users updates
+      newSocket.on("online-users", (users: string[]) => {
+        console.log("Online users updated:", users);
+        const { setOnlineUsers } = require("@/stores/useChatStore").useChatStore.getState();
+        setOnlineUsers(users);
+      });
+
       socketRef.current = newSocket;
       setSocket(newSocket); // Set immediately (will be null until connected)
       console.log("Socket stored in ref and state");

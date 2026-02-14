@@ -150,7 +150,7 @@ const NotificationsPage = () => {
                     <div
                       key={request._id}
                       className={`card     ${
-                        request.isRead ? "bg-blue-100" : "bg-base-200"
+                        request.isRead ? "bg-base-100" : "bg-base-300"
                       }
  shadow-sm hover:shadow-md transition-shadow`}
                     >
@@ -218,7 +218,7 @@ const NotificationsPage = () => {
                     <div
                       key={notification._id}
                       className={`card ${
-                        notification.isRead ? "bg-blue-100" : "bg-base-200"
+                        notification.isRead ? "bg-base-100" : "bg-base-300"
                       } shadow-sm`}
                     >
                       <CheckCheckIcon
@@ -278,7 +278,7 @@ const NotificationsPage = () => {
                     <div
                       key={notification._id}
                       className={`card ${
-                        notification.isRead ? "bg-blue-100" : "bg-base-200"
+                        notification.isRead ? "bg-base-100" : "bg-base-300"
                       } shadow-sm`}
                     >
                       <div className="card-body p-4">

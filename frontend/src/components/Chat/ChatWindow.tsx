@@ -56,6 +56,9 @@ export function ChatWindow({ chat }: { chat: ChatRoom }) {
   const messages = getMessages(chat._id);
   const isLoading = loadingMessages[chat._id] ?? false;
   
+  // Check if chat member is online
+  const isOnline = useChatStore((state) => state.onlineUsers.has(chat.members._id));
+  
   // Reactive typing indicator
   const typingUsers = useChatStore((state) => state.typingUsers);
   const typingSet = typingUsers[chat._id];
@@ -366,8 +369,12 @@ export function ChatWindow({ chat }: { chat: ChatRoom }) {
             <h2 className="font-semibold text-base-content">
               {chat.members.fullName}
             </h2>
-            <p className="text-xs text-base-content/60">
-              {chat.members.location}
+            <p className="text-xs text-base-content/60 flex items-center gap-1">
+              {isOnline ? (
+                <><span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online</>
+              ) : (
+                chat.members.location
+              )}
             </p>
           </div>
         </div>

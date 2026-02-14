@@ -1,0 +1,81 @@
+%%{init: {
+  'theme': 'base', 
+  'themeVariables': { 'primaryColor': '#fff2cc', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#fff'},
+  'flowchart': { 'curve': 'stepAfter', 'htmlLabels': true, 'nodeSpacing': 40, 'rankSpacing': 80, 'padding': 0 }
+}}%%
+flowchart LR
+    %% ================= STYLES =================
+    classDef process fill:#fff2cc,stroke:#d6ae22,stroke-width:2px,color:#000,rx:5,ry:5,padding:10px;
+    classDef store fill:none,stroke:none,color:#000,width:100%;
+    classDef entity fill:none,stroke:none,color:#000;
+
+    %% ================= NODES =================
+    
+    %% USER NODE styled via HTML
+    User["<div class='user-node' style='padding:40px 20px;background:#e1d5e7;border:2px solid #9673a6;text-align:center;font-weight:bold;'> <br><br><br>USER<br><span style='font-weight:normal;font-size:12px'>Web Browser</span><br><br><br> </div>"]:::entity
+
+    %% PROCESSES
+    P1("<b>1.0 AUTH</b>"):::process
+    P2("<b>2.0 USER</b>"):::process
+    P3("<b>3.0 FRIEND</b>"):::process
+    P4("<b>4.0 CHAT</b>"):::process
+    P5("<b>5.0 MESSAGE</b>"):::process
+    P6("<b>6.0 TRANSLATE</b>"):::process
+    P7("<b>7.0 VIDEO</b>"):::process
+    P8("<b>8.0 NOTIFY</b>"):::process
+    P9("<b>9.0 UPLOAD</b>"):::process
+
+    %% DATA STORES (Custom HTML Label for Gane-Sarson open right side)
+    D1["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D1</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>users</div></div>"]:::store
+    D5["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D5</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>uploads</div></div>"]:::store
+    D4["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D4</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>requests</div></div>"]:::store
+    D2["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D2</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>chats</div></div>"]:::store
+    D3["<div style='display:flex;background:#dae8fc;border-top:2px solid #6c8ebf;border-bottom:2px solid #6c8ebf;border-left:2px solid #6c8ebf;border-right:none;width:100%;height:100%;'><div style='padding:10px 15px;border-right:2px solid #6c8ebf;font-weight:bold;'>D3</div><div style='padding:10px 15px;display:flex;align-items:center;justify-content:center;flex-grow:1;'>messages</div></div>"]:::store
+
+    %% EXTERNAL ENTITIES
+    Google["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>GOOGLE</div>"]:::entity
+    Libre["<div style='padding:10px;background:#e1d5e7;border:2px solid #9673a6;'>LIBRE</div>"]:::entity
+
+    %% ================= FLOWS =================
+    %% Ordered carefully to encourage fanning out
+    
+    %% Top Group
+    User -- "Login/Signup" --> P1
+    P1 -- "Token" --> User
+    P1 <-->|OAuth| Google
+    P1 -- "Create" --> D1
+    P1 -->|Avatar| P9
+    P9 -->|Path| P1
+    P9 -->|File| D5
+
+    %% Mid Group 1
+    User -- "Profile Req" --> P2
+    P2 -- "Profile Data" --> User
+    P2 <-->|Read/Upd| D1
+    
+    %% Mid Group 2
+    User -- "Friend Req" --> P3
+    P3 -- "Friend List" --> User
+    P3 <-->|Access| D1
+    P3 <-->|Reqs| D4
+    
+    %% Mid Group 3
+    User -- "Get Notify" --> P8
+    P8 -- "Notif Data" --> User
+    P8 <-->|Read| D4
+    
+    %% Bottom Group 1
+    User -- "Get Chats" --> P4
+    P4 -- "Chat List" --> User
+    P4 <-->|Access| D2
+    P4 -->|LastMsg| D3
+    
+    %% Bottom Group 2
+    User <-->|WebRTC| P7
+    P7 -- "Verify" --> D2
+
+    %% Bottom Group 3
+    User <-->|WebSocket| P5
+    P5 <-->|Msgs| D3
+    P5 <--> P6
+    P6 <-->|Translate| Libre

@@ -1,4 +1,4 @@
-import VideoCallPage from '@/components/VideoPage';
+import VideoCallPage from '@/components/Chat/VideoPage';
 import { JSX } from 'react';
 
 export default async function Page({params}: {params: Promise<{id: string}>}): Promise<JSX.Element> {

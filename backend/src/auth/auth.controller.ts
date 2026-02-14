@@ -76,6 +76,12 @@ export class AuthController {
     }
   }
 
+  @Post('fix-for-all-google-image')
+  @ApiOperation({ summary: 'Fix for all google image' })
+  @HttpCode(200)
+  async fixForAllGoogleImage() {
+    return this.authService.fixForAllGoogleImage();
+  }
   //SIGNUP
   @ApiOperation({ summary: 'Register API' })
   @HttpCode(201)

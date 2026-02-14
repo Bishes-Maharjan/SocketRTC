@@ -1,0 +1,102 @@
+<mxfile host="app.diagrams.net" modified="2025-12-21T00:00:00.000Z" agent="5.0 (Macintosh; Intel Mac OS X 10_15_7)" etag="Streamify-Arch" version="14.8.6" type="device">
+  <diagram id="StreamifyArch" name="Architectural Design">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== TIERS ==================== -->
+        
+        <!-- Client Tier Group -->
+        <mxCell id="ClientTier" value="Client Tier" style="swimlane;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="200" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="ClientNode" value="Web Browser&#xa;(React/Next.js Client)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ffffff;strokeColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="ClientTier">
+          <mxGeometry x="20" y="50" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Application Tier Group (Middle) -->
+        <mxCell id="AppTier" value="Application Tier" style="swimlane;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="80" width="240" height="260" as="geometry" />
+        </mxCell>
+        
+        <!-- Frontend Server (Next.js SSR) -->
+        <mxCell id="NextServer" value="Frontend Server&#xa;(Next.js SSR)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ffffff;strokeColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="AppTier">
+          <mxGeometry x="40" y="50" width="160" height="50" as="geometry" />
+        </mxCell>
+        
+        <!-- Backend API (NestJS) -->
+        <mxCell id="NestServer" value="Backend API Server&#xa;(NestJS REST + Socket.io)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ffffff;strokeColor=#000000;align=center;verticalAlign=middle;" vertex="1" parent="AppTier">
+          <mxGeometry x="40" y="120" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <!-- Signaling Logic -->
+        <mxCell id="Signaling" value="WebRTC Signaling" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="AppTier">
+           <mxGeometry x="40" y="200" width="160" height="40" as="geometry" />
+        </mxCell>
+
+
+        <!-- Data Tier Group (Right/Bottom) -->
+        <mxCell id="DataTier" value="Data Tier" style="swimlane;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="880" y="80" width="200" height="140" as="geometry" />
+        </mxCell>
+        
+        <!-- MySQL Database (As Requested) -->
+        <mxCell id="DBNode" value="MySQL Database" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;" vertex="1" parent="DataTier">
+          <mxGeometry x="50" y="50" width="100" height="70" as="geometry" />
+        </mxCell>
+
+
+        <!-- External Services (Top Right/Floating) -->
+         <mxCell id="ExtTier" value="External Services" style="swimlane;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="400" width="240" height="100" as="geometry" />
+        </mxCell>
+        <!-- STUN/TURN -->
+        <mxCell id="StunTurn" value="ICE Servers&#xa;(STUN/TURN)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ExtTier">
+           <mxGeometry x="60" y="40" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        
+        <!-- ==================== EXTERNAL CONNECTIONS (Straight Lines) ==================== -->
+        
+        <!-- Browser <-> Next.js Server -->
+        <mxCell id="c1" value="HTTPS" style="edgeStyle=none;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="ClientNode" target="NextServer">
+           <mxGeometry x="0" y="10" relative="1" as="geometry">
+              <mxPoint as="offset" />
+           </mxGeometry>
+        </mxCell>
+
+        <!-- Browser <-> NestJS API (Direct API calls) -->
+        <mxCell id="c2" value="REST / WSS" style="edgeStyle=none;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="ClientNode" target="NestServer">
+           <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Next.js <-> NestJS (SSR API calls) -->
+        <mxCell id="c3" value="HTTP" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="NextServer" target="NestServer">
+           <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- NestJS <-> DB -->
+        <mxCell id="c4" value="SQL Query" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=classic;startArrow=classic;" edge="1" parent="1" source="NestServer" target="DBNode">
+           <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- NestJS <-> ICE Servers -->
+        <!-- Actually Client talks to ICE, but Server provides creds. Let's show Client <-> ICE for clarity, or Server <-> ICE? Usually Client connects to ICE. -->
+        <!-- But diagram layout makes Client -> ICE tricky. Let's link Signaling to ICE conceptually or Client to ICE with a long line. -->
+        
+        <!-- Let's do Signaling -> Client (Signal Exchange) - Already covered by WSS -->
+        
+        <!-- Client <-> ICE Servers (P2P Path Setup) -->
+        <mxCell id="c5" value="ICE Candidates" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=classic;startArrow=classic;dashed=1;" edge="1" parent="1" source="ClientNode" target="StunTurn">
+           <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                 <mxPoint x="180" y="475" />
+              </Array>
+           </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

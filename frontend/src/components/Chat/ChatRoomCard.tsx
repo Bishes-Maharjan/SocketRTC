@@ -1,7 +1,9 @@
 import { ChatRoom } from "@/interfaces/allInterface";
 import { formatMessageTime, getImage } from "@/lib/utils";
+import { useChatStore } from "@/stores/useChatStore";
 import Image from "next/image";
 import { TypingIndicator } from "./TypingIndicator";
+
 export function ChatRoomCard({
   chat,
   us,
@@ -17,6 +19,9 @@ export function ChatRoomCard({
 }) {
   const lastMessage =
     chat.messages && chat.messages.length > 0 ? chat.messages[0] : null;
+  
+  // Check if the chat member is online
+  const isOnline = useChatStore((state) => state.onlineUsers.has(chat.members._id));
 
   return (
     <div
@@ -26,19 +31,25 @@ export function ChatRoomCard({
       }`}
     >
       <div className="flex items-start gap-3">
-        <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-          {chat.members.image ? (
-            <Image
-              src={getImage(chat.members.image)}
-              alt={chat.members.fullName}
-              fill
-              className="object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-primary flex items-center justify-center text-primary-content font-semibold text-lg">
-              {chat.members.fullName.charAt(0).toUpperCase()}
-            </div>
-          )}
+        <div className="relative w-12 h-12 flex-shrink-0">
+          <div className="w-full h-full rounded-full overflow-hidden relative">
+            {chat.members.image ? (
+              <Image
+                src={getImage(chat.members.image)}
+                alt={chat.members.fullName}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="w-full h-full bg-primary flex items-center justify-center text-primary-content font-semibold text-lg">
+                {chat.members.fullName.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          {/* Online indicator - Positioned relative to the wrapper, above the image */}
+
+            <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 ${isOnline ? "bg-green-500" : "bg-gray-500"} border-2 border-base-100 rounded-full z-10`} />
+
         </div>
 
         <div className="flex-1 min-w-0">

@@ -135,13 +135,15 @@ const Navbar = () => {
             {authUser?.image && (
               <div className="avatar flex-shrink-0">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full ring-2 ring-base-300 hover:ring-primary transition-all duration-200">
+                  <Link href='/onboard'>
                   <Image
                     src={getImage(authUser.image)}
                     alt="User Avatar"
                     width={36}
                     height={36}
                     className="rounded-full object-cover"
-                  />
+                    />
+                    </Link>
                 </div>
               </div>
             )}

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-05-18T14:00:00.000Z" agent="ManualGen" etag="ManualGen" version="21.2.9" type="device">
+  <diagram name="Test Cases" id="test_cases_diagram">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Header: Unit Testing -->
+        <mxCell id="h1" value="4.2.1 Unit Test Cases" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="300" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Unit Test Table -->
+        <mxCell id="ut_table" value="" style="childLayout=tableLayout;recursiveResize=0;shadow=0;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="700" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_row0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ut_table">
+          <mxGeometry width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_h1" value="ID" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;overflow=hidden;fontStyle=1;" vertex="1" parent="ut_row0">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_h2" value="Module" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;overflow=hidden;fontStyle=1;" vertex="1" parent="ut_row0">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_h3" value="Test Description" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;overflow=hidden;fontStyle=1;" vertex="1" parent="ut_row0">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_h4" value="Expected Result" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;overflow=hidden;fontStyle=1;" vertex="1" parent="ut_row0">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_h5" value="Status" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#dae8fc;strokeColor=#6c8ebf;overflow=hidden;fontStyle=1;" vertex="1" parent="ut_row0">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- UT Rows -->
+        <mxCell id="ut_row1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ut_table">
+          <mxGeometry y="40" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r1c1" value="UT-01" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row1">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r1c2" value="Auth" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row1">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r1c3" value="Validate valid email format" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row1">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r1c4" value="Return true" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row1">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r1c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ut_row1">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ut_row2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ut_table">
+          <mxGeometry y="80" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r2c1" value="UT-02" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row2">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r2c2" value="Auth" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row2">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r2c3" value="Hash password before save" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row2">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r2c4" value="Hashed string != Plain text" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row2">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r2c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ut_row2">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ut_row3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ut_table">
+          <mxGeometry y="120" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r3c1" value="UT-03" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row3">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r3c2" value="User" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row3">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r3c3" value="Get User by Invalid ID" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row3">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r3c4" value="Throw NotFoundException" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row3">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r3c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ut_row3">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ut_row4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ut_table">
+          <mxGeometry y="160" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r4c1" value="UT-04" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row4">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r4c2" value="Chat" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row4">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r4c3" value="Create Room with 1 user" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row4">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r4c4" value="Throw BadRequestException" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="ut_row4">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ut_r4c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ut_row4">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Header: System Testing -->
+        <mxCell id="h2" value="4.2.2 System Test Cases" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="300" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- System Test Table -->
+        <mxCell id="st_table" value="" style="childLayout=tableLayout;recursiveResize=0;shadow=0;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="700" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="st_row0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="st_table">
+          <mxGeometry width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_h1" value="ID" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#fff2cc;strokeColor=#d6b656;overflow=hidden;fontStyle=1;" vertex="1" parent="st_row0">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_h2" value="Feature" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#fff2cc;strokeColor=#d6b656;overflow=hidden;fontStyle=1;" vertex="1" parent="st_row0">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_h3" value="Test Steps" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#fff2cc;strokeColor=#d6b656;overflow=hidden;fontStyle=1;" vertex="1" parent="st_row0">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_h4" value="Expected Result" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#fff2cc;strokeColor=#d6b656;overflow=hidden;fontStyle=1;" vertex="1" parent="st_row0">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_h5" value="Status" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;fillColor=#fff2cc;strokeColor=#d6b656;overflow=hidden;fontStyle=1;" vertex="1" parent="st_row0">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+         <!-- ST Rows -->
+        <mxCell id="st_row1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="st_table">
+          <mxGeometry y="40" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r1c1" value="ST-01" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row1">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r1c2" value="Login" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row1">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r1c3" value="Enter credentials -> Click Login" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row1">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r1c4" value="Redirect to Dashboard" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row1">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r1c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="st_row1">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st_row2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="st_table">
+          <mxGeometry y="80" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r2c1" value="ST-02" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row2">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r2c2" value="Chat" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row2">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r2c3" value="Send 'Hello' in Room A" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row2">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r2c4" value="'Hello' appears at Receiver" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row2">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r2c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="st_row2">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st_row3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="st_table">
+          <mxGeometry y="120" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r3c1" value="ST-03" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row3">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r3c2" value="Video" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row3">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r3c3" value="Click Video Call icon" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row3">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r3c4" value="Camera opens, Callee notified" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row3">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r3c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="st_row3">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="st_row4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;top=0;left=0;bottom=0;right=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="st_table">
+          <mxGeometry y="160" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r4c1" value="ST-04" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row4">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r4c2" value="Responsive" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row4">
+          <mxGeometry width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r4c3" value="Resize to mobile width" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row4">
+          <mxGeometry width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r4c4" value="Sidebar becomes hamburger menu" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;" vertex="1" parent="st_row4">
+          <mxGeometry width="240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="st_r4c5" value="Pass" style="shape=partialRectangle;html=1;whiteSpace=wrap;connectable=0;overflow=hidden;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="st_row4">
+          <mxGeometry width="60" height="40" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

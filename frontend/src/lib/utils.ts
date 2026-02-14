@@ -20,10 +20,12 @@ export const capitialize = (str: string): string =>
 
 export const getImage = (image: string | undefined): string => {
   if (!image) return '';
-
+ console.log('This is image: ',image);
+ console.log('This is process.env.NEXT_PUBLIC_API_URL: ',process.env.NEXT_PUBLIC_API_URL);
   const img = image.includes('uploads')
-    ? `${process.env.NEXT_PUBLIC_API_URL}${image}`
+    ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}${image}`
     : image;
 
+  
   return img;
 };

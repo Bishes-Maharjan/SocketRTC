@@ -10,7 +10,7 @@ export class User {
   @Prop({ type: String, required: false, minlength: 2 })
   password?: string;
 
-  @Prop({ type: String, required: false, minlength: 2 })
+  @Prop({ type: String, required: false, minlength: 0 })
   image?: string;
 
   @Prop({ type: Boolean, required: true, default: false })
