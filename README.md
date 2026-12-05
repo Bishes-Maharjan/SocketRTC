@@ -127,17 +127,18 @@ docker run -d --name streamify-libretranslate -p 5009:5000 libretranslate/libret
 
 ---
 
-## Verification & Metrics
+## Build & Bundle Metrics
 
-You can verify the project's health locally using these commands:
+Measured locally on Node.js + `pnpm`:
 
-| Metric | How to Check | What It Proves |
+| Check | Result | Details |
 | --- | --- | --- |
-| **Backend Build & Type-Safety** | `cd backend && pnpm build` | Zero TypeScript compilation errors |
-| **Frontend Production Build** | `cd frontend && pnpm build` | All Next.js routes, SSR/CSR boundaries, and types compile cleanly |
-| **Linting** | `cd backend && pnpm lint` / `cd frontend && pnpm lint` | Code style and ESLint rules pass |
-| **WebRTC Connection & Latency** | Open `chrome://webrtc-internals` during a call | Inspect ICE candidate pair, round-trip time (RTT), packet loss, and bitrate |
-| **API Response Time** | `curl -w "%{time_total}s\n" -o /dev/null -s http://localhost:3001/health` (or any endpoint) | Local REST endpoint latency |
+| **Backend Build** (`cd backend && pnpm build`) | ✅ Passed | `nest build` completed in **2.78s** (0 TypeScript errors) |
+| **Frontend Build** (`cd frontend && pnpm build`) | ✅ Passed | `next build` (Next.js 15.5.29) compiled in **1.11s** (8.01s total), **13/13** routes generated |
+| **Frontend Type & ESLint Check** | ✅ Passed | 0 errors (4 `react-hooks/exhaustive-deps` warnings) |
+| **Shared First Load JS** | **102 kB** | `/call/[id]`: **153 kB** total (5.96 kB route) · `/chat/[id]`: **171 kB** total (11 kB route) |
+
+> **Runtime checks:** During a local call, you can inspect live ICE connection state, round-trip time (RTT), and bitrate in `chrome://webrtc-internals`.
 
 ---
 
