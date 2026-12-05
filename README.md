@@ -1,4 +1,4 @@
-# Streamify
+# SocketRTC
 
 A full-stack real-time video calling and chat application built with **Next.js 15** and **NestJS**, featuring a **custom-built WebRTC signaling gateway** (`Socket.io`) and optional **self-hosted message translation** (`LibreTranslate`).
 
