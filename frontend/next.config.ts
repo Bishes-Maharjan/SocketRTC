@@ -1,12 +1,12 @@
 import { NextConfig } from "next";
 
-const nextConfig : NextConfig = {
+const nextConfig: NextConfig = {
   reactStrictMode: true,
   trailingSlash: false,
   // Add this for better error reporting
   productionBrowserSourceMaps: false,
   // Disable static optimization temporarily to debug
-
+  devIndicators: false,
   images: {
     unoptimized: true,
     remotePatterns: [

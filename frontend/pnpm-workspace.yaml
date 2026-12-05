@@ -1,0 +1,10 @@
+# pnpm blocks lifecycle scripts by default. Tailwind's oxide binary, Next's
+# sharp and eslint's unrs-resolver all need theirs to run, otherwise
+# `pnpm install` fails with ERR_PNPM_IGNORED_BUILDS (and the build cannot find
+# its native binary).
+packages:
+  - '.'
+allowBuilds:
+  '@tailwindcss/oxide': true
+  sharp: true
+  unrs-resolver: true

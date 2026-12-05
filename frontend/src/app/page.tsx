@@ -57,7 +57,7 @@ const HomePage = () => {
       });
       setOutgoingRequestsIds(outgoingIds);
     }
-  }, [outgoingFriendReqs, recommendedUsers]);
+  }, [outgoingFriendReqs, recommendedUsers, friends]);
 
   useEffect(() => {
 

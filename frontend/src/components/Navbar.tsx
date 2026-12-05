@@ -31,7 +31,7 @@ const Navbar = () => {
 
   useEffect(() => {
     console.log("Navbar useEffect - socket:", socket, "authUser:", authUser?._id, "isConnected:", isConnected);
-    
+
     // Wait for BOTH socket to exist AND connection to be established
     if (!socket || !authUser?._id || !isConnected) {
       console.log("Waiting for socket connection...");
@@ -49,11 +49,11 @@ const Navbar = () => {
         console.error('Failed to fetch unread count:', error);
       }
     };
-    
+
     fetchInitialUnreadCount();
 
     // Listen for incoming messages (from personal room: user:${userId})
-    const handleReceiveMessage = (data: {to: string; isRead: boolean, message: string}) => {
+    const handleReceiveMessage = (data: { to: string; isRead: boolean, message: string }) => {
       console.log('NAVBAR MESSAGE RECEIVED', data.message, data.to, data.isRead);
       if (!data.isRead && data.to === authUser._id) {
         setUnReadCount(1);
@@ -70,7 +70,7 @@ const Navbar = () => {
   }, [socket, authUser?._id, isConnected, setUnReadCount]); // ✅ Add isConnected back
 
   if (isPending) return <PageLoader />;
-  
+
   return (
     <nav className="sticky top-0 z-50 bg-base-100/80 backdrop-blur-md border-b border-base-200">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,11 +79,10 @@ const Navbar = () => {
           <div className="flex-shrink-0">
             <Link
               href="/"
-              className={`flex items-center gap-2.5 transition-opacity duration-200 ${
-                isChatPage
-                  ? "opacity-100"
-                  : "lg:opacity-0 lg:pointer-events-none"
-              }`}
+              className={`flex items-center gap-2.5 transition-opacity duration-200 ${isChatPage
+                ? "opacity-100"
+                : "lg:opacity-0 lg:pointer-events-none"
+                }`}
             >
               <ShipWheelIcon className="size-8 text-primary shrink-0" />
               <span className="text-xl sm:text-2xl font-bold font-mono bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary tracking-wider">
@@ -136,14 +135,14 @@ const Navbar = () => {
               <div className="avatar flex-shrink-0">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full ring-2 ring-base-300 hover:ring-primary transition-all duration-200">
                   <Link href='/onboard'>
-                  <Image
-                    src={getImage(authUser.image)}
-                    alt="User Avatar"
-                    width={36}
-                    height={36}
-                    className="rounded-full object-cover"
+                    <Image
+                      src={getImage(authUser.image)}
+                      alt="User Avatar"
+                      width={36}
+                      height={36}
+                      className="rounded-full object-cover"
                     />
-                    </Link>
+                  </Link>
                 </div>
               </div>
             )}

@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
-@plugin "daisyui";
 @plugin "daisyui" {
   themes: all;
+}
+
+/* Fix: daisyUI v5 btn border-radius not applied in base state */
+.btn {
+  border-radius: var(--radius-field, 0.5rem);
 }

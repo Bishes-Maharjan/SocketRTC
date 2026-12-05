@@ -47,7 +47,7 @@ const OnboardingForm = ({
     location: authUser?.location || "",
     image: authUser?.image || '/uploads/avatar.jpg'
   }));
-console.log('This is formState: ',formState);
+  console.log('This is formState: ', formState);
   const [errors, setErrors] = useState({
     fullName: "",
     location: "",
@@ -77,10 +77,10 @@ console.log('This is formState: ',formState);
     setErrors(newErrors);
     setIsFormValid(
       formState.fullName.length >= 5 &&
-        formState.nativeLanguage !== "" &&
-        formState.learningLanguage !== "" &&
-        formState.location.length >= 2 &&
-        Object.values(newErrors).every((error) => error === "")
+      formState.nativeLanguage !== "" &&
+      formState.learningLanguage !== "" &&
+      formState.location.length >= 2 &&
+      Object.values(newErrors).every((error) => error === "")
     );
   }, [formState]);
 
@@ -145,21 +145,36 @@ console.log('This is formState: ',formState);
                     type="file"
                     accept="image/*"
                     className="hidden"
+                    // frontend/src/app/onboard/onboard.tsx
+
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
 
-                      const fd = new FormData();
-                      fd.append("image", file);
+                      const previewUrl = URL.createObjectURL(file);
+                      setFormState((prev) => ({ ...prev, image: previewUrl }));
 
-                      const res = await axiosInstance.post("/upload", fd, {
-                        headers: { "Content-Type": "multipart/form-data" },
-                      });
-                      setImageCount((prev) => prev + 1);
-                      setFormState((prev) => ({
-                        ...prev,
-                        image: `${res.data.url}`,
-                      }));
+                      try {
+                        const fd = new FormData();
+                        fd.append("image", file);
+
+                        const res = await axiosInstance.post("/upload", fd, {
+                          headers: { "Content-Type": "multipart/form-data" },
+                        });
+                        const serverImageUrl = res.data.url;
+
+                        setFormState((prev) => ({
+                          ...prev,
+                          image: serverImageUrl,
+                        }));
+
+                        setImageCount((prev) => prev + 1);
+                        toast.success("Image uploaded!");
+
+                      } catch (error) {
+                        toast.error("Failed to upload image");
+                        console.error(error);
+                      }
                     }}
                   />
                 </label>
@@ -200,9 +215,8 @@ console.log('This is formState: ',formState);
                 onChange={(e) =>
                   setFormState({ ...formState, fullName: e.target.value })
                 }
-                className={`input input-bordered w-full ${
-                  errors.fullName ? "input-error" : ""
-                }`}
+                className={`input input-bordered w-full ${errors.fullName ? "input-error" : ""
+                  }`}
                 placeholder="Enter your full name"
                 minLength={3}
                 required

@@ -165,19 +165,14 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtWsGuard } from 'src/auth/guard/jwtWsStrategy';
+import { corsOrigin } from 'src/utils/cors';
 import { ChatService } from '../chat.service';
 import { AuthenticatedSocket } from '../dtos/chat.dto';
 
 @WebSocketGateway({
+  // Same allowlist as the HTTP server, configured with FRONTEND_URL.
   cors: {
-    origin: [
-      process.env.FRONTEND_URL,
-      'https://socket-rtc.vercel.app',
-      'https://socket-rtc-2-klxwjv4oz-bishes-maharjans-projects.vercel.app',
-      'https://socket-rfa6cvdll-bishes-maharjans-projects.vercel.app',
-      'https://socket-6bbczzs2g-bishes-maharjans-projects.vercel.app',
-      'http://localhost:3000',
-    ],
+    origin: corsOrigin,
     credentials: true,
   },
   transports: ['websocket', 'polling'],

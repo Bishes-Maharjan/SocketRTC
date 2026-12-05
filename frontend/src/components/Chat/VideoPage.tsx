@@ -24,7 +24,7 @@ interface LogEntry {
 export default function VideoCallPage({ roomId }: { roomId: string }) {
   const { user } = useAuth();
   const router = useRouter();
-  
+
   // Refs
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -91,15 +91,15 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
 
       // Initialize socket connection
       log('Connecting to signaling server...', 'info');
-      const socket = io(process.env.NEXT_PUBLIC_API_URL || 'https://socketrtc-backend.onrender.com',
-   {
-        withCredentials: true,
-        transports: ['websocket', 'polling'],
-      });
+      const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001',
+        {
+          withCredentials: true,
+          transports: ['websocket', 'polling'],
+        });
 
       socketRef.current = socket;
       setupSocketListeners(socket);
-      
+
     } catch (error: unknown) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       log(`✗ Error accessing media devices: ${(error as any)?.message}`, 'error');
@@ -136,7 +136,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
     if (localStreamRef.current && localVideoRef.current && isInCall) {
       log('Attaching local stream to video element...', 'info');
       localVideoRef.current.srcObject = localStreamRef.current;
-      
+
       localVideoRef.current.onloadedmetadata = () => {
         log('✓ Local video metadata loaded', 'success');
       };
@@ -190,10 +190,10 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
       // Store remote peer ID even if we don't initiate yet
       if (chatPartner && chatPartner !== currentUserId) {
         remotePeerIdRef.current = chatPartner;
-        
+
         // Determine if we're the initiator
         const isInitiator = new URLSearchParams(window.location.search).get('initiator') === 'true';
-        
+
         if (isInitiator) {
           log(`You are the CALLER - creating offer for ${chatPartner}`, 'info');
           // Small delay to ensure both peers are ready
@@ -212,21 +212,21 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
 
     socket.on('user-joined', async ({ userId: joinedUserId, username: joinedUsername }) => {
       log(`User joined: ${joinedUsername} (${joinedUserId})`, 'info');
-      
+
       // If we're the caller, RE-SEND the offer when receiver joins
       const isInitiator = new URLSearchParams(window.location.search).get('initiator') === 'true';
-      
+
       if (isInitiator) {
         log(`Receiver joined - re-sending offer`, 'info');
         remotePeerIdRef.current = joinedUserId;
-        
+
         // Close existing peer connection and start fresh
         if (remotePeerConnectionRef.current) {
           remotePeerConnectionRef.current.close();
           remotePeerConnectionRef.current = null;
         }
         pendingIceCandidatesRef.current = [];
-        
+
         await new Promise(resolve => setTimeout(resolve, 300));
         await initiateCall(joinedUserId);
       }
@@ -296,7 +296,6 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
 
     socket.on('ice-candidate', async ({ sender, candidate }) => {
       log(` Received ICE candidate from: ${sender}`, 'info');
-
       if (!remotePeerConnectionRef.current) {
         log(' No peer connection yet, skipping candidate', 'warning');
         return;
@@ -403,7 +402,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
 
       if (event.streams && event.streams[0]) {
         log('✓ Setting remote stream', 'success');
-        
+
         if (remoteVideoRef.current) {
           remoteVideoRef.current.srcObject = event.streams[0];
           remoteVideoRef.current.muted = false;
@@ -417,7 +416,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
     peerConnection.onconnectionstatechange = () => {
       const state = peerConnection.connectionState;
       log(`Connection state: ${state}`, 'info');
-      
+
       if (state === 'connected') {
         log('✓ Peer connection established!', 'success');
         setStatus('Connected!');
@@ -535,7 +534,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
     setWaitingForRemote(true);
 
     log('✓ Cleanup complete', 'success');
-    
+
     // Navigate back
     router.push(`/chat/${roomId}`);
   }, [roomId, router]);
@@ -544,7 +543,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
   useEffect(() => {
     if (!user?._id) return;
 
-    const chatSocket = io(process.env.NEXT_PUBLIC_API_URL || 'https://socketrtc-backend.onrender.com', {
+    const chatSocket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', {
       withCredentials: true,
       transports: ['websocket', 'polling'],
     });
@@ -565,7 +564,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
     };
   }, [user?._id, roomId, leaveRoom]);
 
-  
+
   // State for debug console visibility
   const [showDebug, setShowDebug] = useState(false);
 
@@ -583,7 +582,7 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
                 playsInline
                 className={`w-full h-full object-cover transition-opacity duration-500 ${waitingForRemote ? 'opacity-0' : 'opacity-100'}`}
               />
-              
+
               {/* Waiting Overlay */}
               {waitingForRemote && (
                 <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
@@ -662,11 +661,10 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
             {/* Mute Button */}
             <button
               onClick={toggleMute}
-              className={`group relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ${
-                isAudioMuted 
-                  ? 'bg-red-500 hover:bg-red-600' 
-                  : 'bg-white/10 hover:bg-white/20 backdrop-blur-sm'
-              }`}
+              className={`group relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ${isAudioMuted
+                ? 'bg-red-500 hover:bg-red-600'
+                : 'bg-white/10 hover:bg-white/20 backdrop-blur-sm'
+                }`}
               title={isAudioMuted ? 'Unmute' : 'Mute'}
             >
               {isAudioMuted ? (
@@ -686,11 +684,10 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
             {/* Video Toggle Button */}
             <button
               onClick={toggleVideo}
-              className={`group relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ${
-                isVideoOff 
-                  ? 'bg-red-500 hover:bg-red-600' 
-                  : 'bg-white/10 hover:bg-white/20 backdrop-blur-sm'
-              }`}
+              className={`group relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-200 ${isVideoOff
+                ? 'bg-red-500 hover:bg-red-600'
+                : 'bg-white/10 hover:bg-white/20 backdrop-blur-sm'
+                }`}
               title={isVideoOff ? 'Turn on camera' : 'Turn off camera'}
             >
               {isVideoOff ? (
@@ -725,9 +722,8 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
             {/* Debug Toggle */}
             <button
               onClick={() => setShowDebug(!showDebug)}
-              className={`group relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
-                showDebug ? 'bg-primary' : 'bg-white/10 hover:bg-white/20'
-              } backdrop-blur-sm ml-4`}
+              className={`group relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${showDebug ? 'bg-primary' : 'bg-white/10 hover:bg-white/20'
+                } backdrop-blur-sm ml-4`}
               title="Toggle debug console"
             >
               <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -758,15 +754,14 @@ export default function VideoCallPage({ roomId }: { roomId: string }) {
             {logs.map((log, index) => (
               <div
                 key={index}
-                className={`${
-                  log.type === 'error'
-                    ? 'text-red-400'
-                    : log.type === 'success'
+                className={`${log.type === 'error'
+                  ? 'text-red-400'
+                  : log.type === 'success'
                     ? 'text-green-400'
                     : log.type === 'warning'
-                    ? 'text-yellow-400'
-                    : 'text-gray-400'
-                }`}
+                      ? 'text-yellow-400'
+                      : 'text-gray-400'
+                  }`}
               >
                 <span className="text-gray-600">[{log.timestamp.toLocaleTimeString()}]</span> {log.message}
               </div>

@@ -1,19 +1,24 @@
+import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import { corsOrigin, getAllowedOrigins } from './utils/cors';
 import cookieParser = require('cookie-parser');
 
 async function bootstrap() {
-  // REMOVE CORS from here - don't configure it twice
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  
-  // Trusted proxy is required for cookies to work on Render/Heroku behind a load balancer
+
+  // Cookies and the rate limiter both need the real client IP when running
+  // behind a load balancer (Render, Fly, Heroku, ...).
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   app.use(cookieParser());
+
+  // Serves the avatars that ship with the repo. New uploads are stored in
+  // MongoDB because managed hosts wipe the filesystem on every deploy.
   app.useStaticAssets(join(__dirname, '..', 'public'));
 
   app.useGlobalPipes(
@@ -23,37 +28,32 @@ async function bootstrap() {
     }),
   );
 
-  // Configure CORS only once, here
+  // Origins are configured with FRONTEND_URL instead of being hardcoded, so a
+  // new Vercel deployment does not require a backend redeploy.
   app.enableCors({
-    origin: [
-      process.env.FRONTEND_URL||'https://socket-rtc-2-klxwjv4oz-bishes-maharjans-projects.vercel.app', 
-      'https://socket-rtc.vercel.app',
-      'https://socket-6bbczzs2g-bishes-maharjans-projects.vercel.app',
-      'http://localhost:3000',
-    ],
+    origin: corsOrigin,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
     exposedHeaders: ['Set-Cookie'], // Important for cookies
   });
 
-  
   const config = new DocumentBuilder()
-  .setTitle('Streamify')
-  .setVersion('1.0')
-  .addCookieAuth()
-  .build();
+    .setTitle('Streamify')
+    .setVersion('1.0')
+    .addCookieAuth()
+    .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory, {
     swaggerOptions: {
       withCredentials: true,
     },
   });
-  
-  const port = process.env.PORT || 3001;
+
+  const port = Number(process.env.PORT) || 3001;
   await app.listen(port, '0.0.0.0');
 
   console.log(`Application is running on: ${await app.getUrl()}`);
-  console.log('The allowed frontend url for cors: ', process.env.FRONTEND_URL)
+  console.log('Allowed frontend origins:', getAllowedOrigins().join(', '));
 }
-bootstrap();
+void bootstrap();

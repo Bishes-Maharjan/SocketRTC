@@ -21,12 +21,11 @@ export class AuthService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private uploadService: UploadService,
     private jwt: JwtService,
-  ) {}
+  ) { }
 
   async signup(userDto: SignUpDTO) {
     const existingUser = await this.userModel.findOne({
       email: userDto.email,
-      isDeleted: false,
     });
     if (existingUser) {
       throw new BadRequestException('User already exists');
@@ -70,6 +69,7 @@ export class AuthService {
         email: googleUserDto.email,
         fullName: googleUserDto.name,
         provider: 'google',
+        isVerified: true,
         image: localImagePath || googleUserDto.picture, // Use local path or fallback to Google URL
       });
       await user.save();
@@ -82,7 +82,8 @@ export class AuthService {
     const user = await this.userModel.find({ provider: 'google' });
     if (!user) return { message: 'No users found' };
     user.forEach(async (user) => {
-      if (user.image?.includes('uploads')) return;
+      // Already stored by us: /upload/image/<id> (current) or /uploads/<file>
+      if (user.image?.startsWith('/upload')) return;
       const image = await this.uploadService.downloadAndSaveImage(user.image!);
       user.image = image;
       await user.save();

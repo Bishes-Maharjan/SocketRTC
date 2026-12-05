@@ -3,6 +3,7 @@
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
+import { useChatStore } from "@/stores/useChatStore";
 
 interface SocketContextType {
   socket: Socket | null;
@@ -14,8 +15,8 @@ interface SocketContextType {
 const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
-  joinRoom: () => {},
-  leaveRoom: () => {},
+  joinRoom: () => { },
+  leaveRoom: () => { },
 });
 
 export const useSocket = () => {
@@ -35,7 +36,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     console.log("SocketProvider useEffect running, user._id:", user?._id, "isLoading:", isLoading);
-    
+
     // Don't do anything while auth is loading
     if (isLoading) return;
 
@@ -65,7 +66,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         console.log("Setting isConnected to TRUE and socket state");
         setIsConnected(true);
         setSocket(newSocket); // ALSO set socket here on connect
-        
+
         // Rejoin chat rooms after reconnection
         currentRoomsRef.current.forEach((roomId) => {
           console.log("Rejoining room:", roomId);
@@ -86,7 +87,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       // Listen for online users updates
       newSocket.on("online-users", (users: string[]) => {
         console.log("Online users updated:", users);
-        const { setOnlineUsers } = require("@/stores/useChatStore").useChatStore.getState();
+        const { setOnlineUsers } = useChatStore.getState();
         setOnlineUsers(users);
       });
 

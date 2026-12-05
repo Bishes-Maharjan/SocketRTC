@@ -1,44 +1,57 @@
 // upload/upload.service.ts
-import { Injectable } from '@nestjs/common';
-import * as fs from 'fs';
-import * as path from 'path';
-import { promisify } from 'util';
-
-const writeFile = promisify(fs.writeFile);
-const mkdir = promisify(fs.mkdir);
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { StoredImage, StoredImageDocument } from './model/image.model';
 
 @Injectable()
 export class UploadService {
-  private readonly uploadDir = './public/uploads';
+  constructor(
+    @InjectModel(StoredImage.name)
+    private imageModel: Model<StoredImageDocument>,
+  ) {}
 
+  /** Persist an image and return the path it is served from. */
+  async saveImage(buffer: Buffer, contentType: string): Promise<string> {
+    const image = await this.imageModel.create({
+      data: buffer,
+      contentType: contentType || 'image/jpeg',
+    });
+
+    return `/upload/image/${image._id.toString()}`;
+  }
+
+  async getImage(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new NotFoundException('Image not found');
+    }
+
+    const image = await this.imageModel.findById(id).lean();
+    if (!image) throw new NotFoundException('Image not found');
+
+    return image;
+  }
+
+  /** Download a remote image (e.g. a Google avatar) and store it ourselves. */
   async downloadAndSaveImage(url: string): Promise<string> {
     try {
       // Fetch image from URL
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(10_000),
+      });
       if (!response.ok) {
         throw new Error(`Failed to fetch image: ${response.statusText}`);
       }
 
       const buffer = Buffer.from(await response.arrayBuffer());
+      const contentType =
+        response.headers.get('content-type')?.split(';')[0] ?? 'image/jpeg';
 
-      // Generate unique filename
-      const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
-      const ext = '.jpg';
-      const filename = `${unique}${ext}`;
-
-      // Ensure directory exists
-      await mkdir(this.uploadDir, { recursive: true });
-
-      // Save file
-      const filePath = path.join(this.uploadDir, filename);
-      await writeFile(filePath, buffer);
-
-      // Return relative URL path
-      return `/uploads/${filename}`;
+      return await this.saveImage(buffer, contentType);
     } catch (error) {
       console.error('Error downloading image:', error);
-      // Return null or default avatar if download fails
-      return "";
+      // Callers fall back to the remote URL when this returns an empty string.
+      return '';
     }
   }
 }

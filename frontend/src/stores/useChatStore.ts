@@ -16,22 +16,22 @@ interface ChatStore {
   chats: ChatRoom[];
   chatsHasMore: boolean;
   chatsPage: number;
-  
+
   // Typing indicators by roomId
   typingUsers: Record<string, Set<string>>;
-  
+
   // Loading states
   loadingMessages: Record<string, boolean>;
   loadingChats: boolean;
-  
+
   // Current active room
   currentRoomId: string | null;
   setCurrentRoomId: (roomId: string | null) => void;
-  
+
   // Online users
   onlineUsers: Set<string>;
   setOnlineUsers: (users: string[]) => void;
-  
+
   // Actions - Messages
   addMessage: (roomId: string, message: Message) => void;
   addMessages: (roomId: string, messages: Message[], page?: number, hasMore?: boolean) => void;
@@ -39,7 +39,7 @@ interface ChatStore {
   updateMessage: (roomId: string, messageId: string, updates: Partial<Message>) => void;
   markMessagesAsRead: (roomId: string, userId: string) => void;
   setLoadingMessages: (roomId: string, loading: boolean) => void;
-  
+
   // Actions - Chats
   setChats: (chats: ChatRoom[], hasMore: boolean, page: number) => void;
   addChats: (chats: ChatRoom[], hasMore: boolean, page: number) => void;
@@ -48,15 +48,15 @@ interface ChatStore {
   updateChatUnreadCount: (chatId: string, unreadCount: number) => void;
   setLoadingChats: (loading: boolean) => void;
   setUnReadCount: (unReadCount: number) => void;
-  
+
   // Actions - Typing
   setTyping: (roomId: string, userId: string, isTyping: boolean) => void;
   clearTyping: (roomId: string, userId: string) => void;
-  
+
   // Actions - Reset
   resetRoom: (roomId: string) => void;
   reset: () => void;
-  
+
   // Getters
   getMessages: (roomId: string) => Message[];
   getChat: (chatId: string) => ChatRoom | undefined;
@@ -78,19 +78,19 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   onlineUsers: new Set(),
 
   setCurrentRoomId: (roomId) => set({ currentRoomId: roomId }),
-  
+
   setOnlineUsers: (users) => set({ onlineUsers: new Set(users) }),
 
   // Messages Actions
   addMessage: (roomId, message) => {
     set((state) => {
       const existingPages = state.messages[roomId] || [];
-      
+
       // Check if message already exists
       const messageExists = existingPages.some((page) =>
         page.messages.some((m) => m._id === message._id)
       );
-      
+
       if (messageExists) return state;
 
       // If no pages exist, create first page
@@ -115,7 +115,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
           // Check if message already in this page
           const inPage = page.messages.some((m) => m._id === message._id);
           if (inPage) return page;
-          
+
           return {
             ...page,
             messages: [message, ...page.messages],
@@ -136,7 +136,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   addMessages: (roomId, messages, page = 1, hasMore = false) => {
     set((state) => {
       const existingPages = state.messages[roomId] || [];
-      
+
       // Filter out duplicates
       const existingIds = new Set(
         existingPages.flatMap((p) => p.messages.map((m) => m._id))
@@ -147,7 +147,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
       // Check if page already exists
       const pageExists = existingPages.some((p) => p.page === page);
-      
+
       if (pageExists) {
         // Update existing page
         const updatedPages = existingPages.map((p) => {
@@ -197,7 +197,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   prependMessages: (roomId, messages, hasMore = false) => {
     set((state) => {
       const existingPages = state.messages[roomId] || [];
-      
+
       // Filter out duplicates
       const existingIds = new Set(
         existingPages.flatMap((p) => p.messages.map((m) => m._id))
@@ -271,9 +271,6 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       const updatedPages = pages.map((page) => ({
         ...page,
         messages: page.messages.map((msg) => {
-          // If current user joined, mark all as read
-          // If other user read, mark only messages sent by current user as read
-          // For now, we'll mark all as read when this is called
           return { ...msg, isRead: true };
         }),
       }));
@@ -342,9 +339,9 @@ export const useChatStore = create<ChatStore>((set, get) => ({
       chats: state.chats.map((chat) =>
         chat._id === chatId
           ? {
-              ...chat,
-              messages: [message], // Keep only the most recent message
-            }
+            ...chat,
+            messages: [message], // Keep only the most recent message
+          }
           : chat
       ),
     }));
@@ -366,7 +363,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   setTyping: (roomId, userId, isTyping) => {
     set((state) => {
       const typingSet = state.typingUsers[roomId] || new Set<string>();
-      
+
       if (isTyping) {
         typingSet.add(userId);
       } else {

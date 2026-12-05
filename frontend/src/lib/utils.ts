@@ -20,12 +20,10 @@ export const capitialize = (str: string): string =>
 
 export const getImage = (image: string | undefined): string => {
   if (!image) return '';
- console.log('This is image: ',image);
- console.log('This is process.env.NEXT_PUBLIC_API_URL: ',process.env.NEXT_PUBLIC_API_URL);
-  const img = image.includes('uploads')
+  // Images served by our own API are relative paths (/upload/image/<id>, or the
+  // legacy /uploads/<file> shipped in the repo). Everything else is a full
+  // third-party URL such as a Google avatar.
+  return image.startsWith('/')
     ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}${image}`
     : image;
-
-  
-  return img;
 };

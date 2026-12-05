@@ -36,4 +36,4 @@ import { Chat, ChatSchema } from './model/chat.model';
   providers: [ChatService, WebRtcGateway, ChatGateway],
   exports: [ChatService],
 })
-export class ChatModule {}
+export class ChatModule { }
