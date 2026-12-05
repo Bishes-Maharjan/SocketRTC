@@ -29,7 +29,7 @@ if (!mongoUri) {
     }),
     ThrottlerModule.forRoot([
       {
-        ttl: 60,
+        ttl: 60000,
         limit: 10,
       },
     ]),
@@ -53,4 +53,4 @@ if (!mongoUri) {
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }
