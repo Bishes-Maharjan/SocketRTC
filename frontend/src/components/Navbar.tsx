@@ -86,7 +86,7 @@ const Navbar = () => {
             >
               <ShipWheelIcon className="size-8 text-primary shrink-0" />
               <span className="text-xl sm:text-2xl font-bold font-mono bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary tracking-wider">
-                Streamify
+                SocketRTC
               </span>
             </Link>
           </div>

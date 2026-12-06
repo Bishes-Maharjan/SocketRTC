@@ -10,7 +10,7 @@ export default function WireframePage() {
 
                 {/* HEADER */}
                 <WireframeBox className="flex items-center justify-between">
-                    <div className="text-2xl font-black italic">STREAMIFY</div>
+                    <div className="text-2xl font-black italic">SocketRTC</div>
                     <div className="hidden md:flex gap-8 font-bold uppercase">
                         <span>Home</span>
                         <span>Friends</span>
@@ -85,7 +85,7 @@ export default function WireframePage() {
 
                 {/* FOOTER */}
                 <WireframeBox className="bg-black text-white flex flex-col md:flex-row justify-between items-center gap-4 text-center">
-                    <div className="font-black">© 2026 STREAMIFY</div>
+                    <div className="font-black">© 2026 SocketRTC</div>
                     <div className="flex gap-6 text-sm underline decoration-white underline-offset-4">
                         <span>ABOUT US</span>
                         <span>PRIVACY POLICY</span>

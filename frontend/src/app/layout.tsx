@@ -7,7 +7,7 @@ import './globals.css';
 import Providers from './root-client-layout';
 
 export const metadata: Metadata = {
-  title: 'Streamify',
+  title: 'SocketRTC',
   description: 'Your video and chat app',
 };
 

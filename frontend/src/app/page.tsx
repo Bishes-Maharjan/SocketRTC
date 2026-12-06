@@ -20,13 +20,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { Toaster } from "react-hot-toast";
 
 const HomePage = () => {
-  const [outgoingRequestsIds, setOutgoingRequestsIds] = useState(new Set());
-  const [incomingRequestsIds, setIncomingRequestsIds] = useState(new Set());
-
   const { data: friends = [], isLoading: loadingFriends } = useQuery({
     queryKey: ["friends"],
     queryFn: getUserFriends,
@@ -49,26 +46,26 @@ const HomePage = () => {
   const { sendRequestMutation, isPending: isReqSendLoading } =
     useRequestMutation();
 
-  useEffect(() => {
-    const outgoingIds = new Set();
-    if (outgoingFriendReqs && outgoingFriendReqs.length > 0) {
-      outgoingFriendReqs.forEach((req: { receiver: { _id: unknown } }) => {
-        outgoingIds.add(req.receiver._id);
-      });
-      setOutgoingRequestsIds(outgoingIds);
-    }
-  }, [outgoingFriendReqs, recommendedUsers, friends]);
 
-  useEffect(() => {
+  const outgoingRequestsIds = useMemo(
+    () =>
+      new Set(
+        (outgoingFriendReqs ?? []).map(
+          (req: { receiver: { _id: unknown } }) => req.receiver._id
+        )
+      ),
+    [outgoingFriendReqs]
+  );
 
-    const incomingIds = new Set();
-    if (incomingFriendRequest && incomingFriendRequest.length > 0) {
-      incomingFriendRequest.forEach((req: { sender: { _id: unknown } }) => {
-        incomingIds.add(req.sender._id);
-      });
-      setIncomingRequestsIds(incomingIds);
-    }
-  }, [incomingFriendRequest, recommendedUsers]);
+  const incomingRequestsIds = useMemo(
+    () =>
+      new Set(
+        (incomingFriendRequest ?? []).map(
+          (req: { sender: { _id: unknown } }) => req.sender._id
+        )
+      ),
+    [incomingFriendRequest]
+  );
 
   if (loadingFriends || loadingUsers) return <PageLoader />;
 
