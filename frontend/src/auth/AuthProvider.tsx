@@ -16,11 +16,16 @@ type User = {
 type AuthContextType = {
   user: User;
   isLoading: boolean;
+  /** The API is booting (Render cold start) or unreachable — not signed out. */
+  isWaking: boolean;
+  refetch: () => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   isLoading: true,
+  isWaking: false,
+  refetch: () => {},
 });
 
 export const AuthProvider = ({
@@ -31,7 +36,7 @@ export const AuthProvider = ({
   const [isHydrated, setIsHydrated] = useState(false);
 
   // Move hook call to the top - always call hooks in the same order
-  const { user, isLoading } = useAuthUser();
+  const { user, isLoading, isWaking, refetch } = useAuthUser();
 
   useEffect(() => {
     setIsHydrated(true);
@@ -44,6 +49,8 @@ export const AuthProvider = ({
         value={{
           user,
           isLoading,
+          isWaking,
+          refetch,
         }}
       >
         {children}
@@ -56,6 +63,8 @@ export const AuthProvider = ({
       value={{
         user,
         isLoading,
+        isWaking,
+        refetch,
       }}
     >
       {children}

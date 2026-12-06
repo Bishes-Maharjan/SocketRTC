@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import IncomingCallModal from '@/components/Chat/IncomingCallModal';
 import Navbar from '@/components/Navbar';
 import PageLoader from '@/components/PageLoader';
+import ServerWakingScreen from '@/components/ServerWakingScreen';
 import Sidebar from '@/components/Sidebar';
 import { useSocket } from '@/hooks/useSocket';
 import { getUser } from '@/lib/apis/friend.api';
@@ -25,7 +26,7 @@ interface IncomingCall {
 export default function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // const router = useRouter(); // Unused
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isWaking, refetch } = useAuth();
   const { socket, isConnected } = useSocket();
   const [isMounted, setIsMounted] = useState(false);
   
@@ -101,6 +102,12 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   const shouldShowSidebar = !isAuthPage && !isChatPage && !isOnboardPage && !isCallPage;
   const shouldShowNavbar = !isAuthPage && !isOnboardPage && !isCallPage;
+
+  // The API is booting or unreachable. Keep showing the waking screen instead
+  // of falling through to /login, which would look like a logout.
+  if (isWaking) {
+    return <ServerWakingScreen onRetry={refetch} />;
+  }
 
   // Show loading state while mounting or auth is being determined
   if (!isMounted || isLoading) {
