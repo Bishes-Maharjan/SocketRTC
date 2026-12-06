@@ -39,7 +39,7 @@ async function bootstrap() {
   });
 
   const config = new DocumentBuilder()
-    .setTitle('Streamify')
+    .setTitle('SocketRTC')
     .setVersion('1.0')
     .addCookieAuth()
     .build();

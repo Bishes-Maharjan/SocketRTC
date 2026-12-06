@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 // Translated strings are deterministic for a given text+language, and the chat
@@ -6,74 +6,68 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
 
-/** `host:port` (Render private services) has no scheme, fetch needs one. */
-function normalizeBaseUrl(raw: string): string {
-  const value = raw.trim().replace(/\/+$/, '');
-  return /^https?:\/\//i.test(value) ? value : `http://${value}`;
+/**
+ * DeepL serves free keys from a separate host. Free keys always end in `:fx`,
+ * so the suffix is a reliable way to pick the host without another env var.
+ */
+const FREE_ENDPOINT = 'https://api-free.deepl.com/v2/translate';
+const PAID_ENDPOINT = 'https://api.deepl.com/v2/translate';
+
+export interface TranslateResult {
+  translatedText: string;
+  /**
+   * false when the text comes back untranslated: no API key configured, the
+   * language is not supported, DeepL is unreachable, or the quota is spent.
+   */
+  translated: boolean;
 }
 
 @Injectable()
 export class TranslateService {
-  private readonly baseUrl = normalizeBaseUrl(
-    process.env.LIBRETRANSLATE_URL || 'http://localhost:5009',
-  );
-  private readonly apiKey = process.env.LIBRETRANSLATE_API_KEY || '';
+  private readonly apiKey = (process.env.DEEPL_API_KEY || '').trim();
+  private readonly endpoint = this.apiKey.endsWith(':fx')
+    ? FREE_ENDPOINT
+    : PAID_ENDPOINT;
   private readonly cache = new Map<
     string,
     { translatedText: string; expiresAt: number }
   >();
 
-  // Language name to code mapping based on LibreTranslate /languages endpoint
+  // Language name to DeepL target code. DeepL has no per-script Chinese target
+  // any more, so both Chinese entries map to the single ZH code.
   private readonly languageMap: Record<string, string> = {
-    'english': 'en',
-    'albanian': 'sq',
-    'arabic': 'ar',
-    'azerbaijani': 'az',
-    'basque': 'eu',
-    'bengali': 'bn',
-    'bulgarian': 'bg',
-    'catalan': 'ca',
-    'chinese': 'zh-Hans',
-    'chinese (traditional)': 'zh-Hant',
-    'czech': 'cs',
-    'danish': 'da',
-    'dutch': 'nl',
-    'esperanto': 'eo',
-    'estonian': 'et',
-    'finnish': 'fi',
-    'french': 'fr',
-    'galician': 'gl',
-    'german': 'de',
-    'greek': 'el',
-    'hebrew': 'he',
-    'hindi': 'hi',
-    'hungarian': 'hu',
-    'indonesian': 'id',
-    'irish': 'ga',
-    'italian': 'it',
-    'japanese': 'ja',
-    'korean': 'ko',
-    'kyrgyz': 'ky',
-    'latvian': 'lv',
-    'lithuanian': 'lt',
-    'malay': 'ms',
-    'norwegian': 'nb',
-    'persian': 'fa',
-    'polish': 'pl',
-    'portuguese': 'pt',
-    'portuguese (brazil)': 'pt-BR',
-    'romanian': 'ro',
-    'russian': 'ru',
-    'slovak': 'sk',
-    'slovenian': 'sl',
-    'spanish': 'es',
-    'swedish': 'sv',
-    'tagalog': 'tl',
-    'thai': 'th',
-    'turkish': 'tr',
-    'ukrainian': 'uk',
-    'urdu': 'ur',
-    'vietnamese': 'vi',
+    'arabic': 'AR',
+    'bulgarian': 'BG',
+    'chinese': 'ZH',
+    'chinese (traditional)': 'ZH',
+    'czech': 'CS',
+    'danish': 'DA',
+    'dutch': 'NL',
+    'english': 'EN',
+    'estonian': 'ET',
+    'finnish': 'FI',
+    'french': 'FR',
+    'german': 'DE',
+    'greek': 'EL',
+    'hungarian': 'HU',
+    'indonesian': 'ID',
+    'italian': 'IT',
+    'japanese': 'JA',
+    'korean': 'KO',
+    'latvian': 'LV',
+    'lithuanian': 'LT',
+    'norwegian': 'NB',
+    'polish': 'PL',
+    'portuguese': 'PT-PT',
+    'portuguese (brazil)': 'PT-BR',
+    'romanian': 'RO',
+    'russian': 'RU',
+    'slovak': 'SK',
+    'slovenian': 'SL',
+    'spanish': 'ES',
+    'swedish': 'SV',
+    'turkish': 'TR',
+    'ukrainian': 'UK',
   };
 
   /**
@@ -86,7 +80,7 @@ export class TranslateService {
   }
 
   /**
-   * Convert language name to LibreTranslate code
+   * Convert language name to DeepL target code
    */
   private getLanguageCode(languageName: string): string | null {
     return this.languageMap[languageName.toLowerCase()] || null;
@@ -117,63 +111,72 @@ export class TranslateService {
   }
 
   /**
-   * Translate text using LibreTranslate API
+   * Translate text with the DeepL API.
+   *
+   * Never throws: a chat message that cannot be translated is returned as-is so
+   * the conversation keeps rendering, and the caller can tell the two apart
+   * with the `translated` flag.
    */
   async translateText(
     text: string,
     targetLanguage: string,
-  ): Promise<{ translatedText: string }> {
+  ): Promise<TranslateResult> {
     const targetCode = this.getLanguageCode(targetLanguage);
 
     if (!targetCode) {
-      throw new InternalServerErrorException(
-        `Unsupported language: ${targetLanguage}`,
+      return { translatedText: text, translated: false };
+    }
+
+    if (!this.apiKey) {
+      console.warn(
+        'DEEPL_API_KEY is not set, returning messages untranslated',
       );
+      return { translatedText: text, translated: false };
     }
 
     const cacheKey = `${targetCode}:${text}`;
     const cached = this.readCache(cacheKey);
-    if (cached !== null) return { translatedText: cached };
+    if (cached !== null) return { translatedText: cached, translated: true };
 
     try {
-      const response = await fetch(`${this.baseUrl}/translate`, {
+      const response = await fetch(this.endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `DeepL-Auth-Key ${this.apiKey}`,
         },
-        // A LibreTranslate container that is still booting (or woken from a
-        // sleep) can hang forever; fail the request instead of the user's UI.
+        // A hung request must not pin the message bubble on "Translating to ..."
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         body: JSON.stringify({
-          q: text,
-          source: 'auto',
-          target: targetCode,
-          api_key: this.apiKey,
+          // DeepL takes an array so a batch costs one request.
+          text: [text],
+          target_lang: targetCode,
+          // source_lang is omitted on purpose: let DeepL detect it.
         }),
       });
 
       if (!response.ok) {
-        const error = await response.text();
-        console.error('LibreTranslate API error:', error);
-        throw new InternalServerErrorException('Translation failed');
+        const detail = await response.text();
+        console.error(`DeepL API error (${response.status}):`, detail);
+        return { translatedText: text, translated: false };
       }
 
-      const data = (await response.json()) as { translatedText?: string };
-      if (typeof data.translatedText !== 'string') {
-        throw new InternalServerErrorException('Translation failed');
-      }
-
-      this.writeCache(cacheKey, data.translatedText);
-
-      return {
-        translatedText: data.translatedText,
+      const data = (await response.json()) as {
+        translations?: { text?: string }[];
       };
+      const translatedText = data.translations?.[0]?.text;
+
+      if (typeof translatedText !== 'string' || translatedText.length === 0) {
+        console.error('DeepL returned no translation:', JSON.stringify(data));
+        return { translatedText: text, translated: false };
+      }
+
+      this.writeCache(cacheKey, translatedText);
+
+      return { translatedText, translated: true };
     } catch (error) {
-      console.error(
-        `Translation error (LIBRETRANSLATE_URL=${this.baseUrl}):`,
-        error,
-      );
-      throw new InternalServerErrorException('Failed to translate text');
+      console.error('DeepL request failed:', error);
+      return { translatedText: text, translated: false };
     }
   }
 }

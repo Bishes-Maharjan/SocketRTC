@@ -5,7 +5,7 @@ const DEV_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000'];
  *
  * FRONTEND_URL accepts a comma separated list so one deploy can serve the
  * production domain plus any long-lived preview domains:
- *   FRONTEND_URL=https://streamify.vercel.app,https://streamify-git-dev.vercel.app
+ *   FRONTEND_URL=https://SocketRTC.vercel.app,https://SocketRTC-git-dev.vercel.app
  *
  * Falls back to the local dev origins when it is not set.
  */
@@ -22,7 +22,7 @@ export function getAllowedOrigins(): string[] {
  * Vercel gives every preview deployment a fresh hostname, so exact matching is
  * not enough during review. Set VERCEL_PREVIEW_PATTERN to a regex when you want
  * preview URLs to work:
- *   VERCEL_PREVIEW_PATTERN=^https://streamify-[a-z0-9-]+\.vercel\.app$
+ *   VERCEL_PREVIEW_PATTERN=^https://SocketRTC-[a-z0-9-]+\.vercel\.app$
  */
 export function isOriginAllowed(origin?: string): boolean {
   // No Origin header: curl, server-to-server, native clients, socket.io polling
