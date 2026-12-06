@@ -8,6 +8,7 @@ import { ChatModule } from './chat/chat.module';
 import { MessageModule } from './message/message.module';
 import { UserModule } from './user/user.module';
 import { ExceptionHandler } from './utils/exception/exception.handler';
+import { HealthController } from './utils/health.controller';
 import { WinstonLoggerModule } from './utils/winston/winston.module';
 import { UploadModule } from './upload/upload.module';
 
@@ -27,10 +28,14 @@ if (!mongoUri) {
       isGlobal: true,
       envFilePath: '.env',
     }),
+    // 10 requests per minute throttles a single page load (auth/me, friends,
+    // recommendations, requests...), so the limit is raised to a demo-friendly
+    // ceiling. It still caps brute force on /auth/signin and spam on the REST
+    // routes. Long-lived socket traffic does not go through this guard.
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 10,
+        limit: 120,
       },
     ]),
     MongooseModule.forRoot(mongoUri, {}),
@@ -41,7 +46,7 @@ if (!mongoUri) {
     MessageModule,
     UploadModule,
   ],
-  controllers: [],
+  controllers: [HealthController],
   providers: [
     {
       provide: APP_GUARD,
