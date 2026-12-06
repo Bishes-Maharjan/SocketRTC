@@ -29,7 +29,14 @@ export class UploadService {
     const image = await this.imageModel.findById(id).lean();
     if (!image) throw new NotFoundException('Image not found');
 
-    return image;
+    // `.lean()` skips Mongoose's Buffer casting, so the driver hands back a BSON
+    // Binary. Passing that to res.send() makes Express JSON-serialize it into a
+    // base64 string, which browsers then block (ORB) because the body is no
+    // longer an image. Always hand the controller real bytes.
+    return {
+      contentType: image.contentType,
+      data: toBuffer(image.data),
+    };
   }
 
   /** Download a remote image (e.g. a Google avatar) and store it ourselves. */
@@ -54,4 +61,24 @@ export class UploadService {
       return '';
     }
   }
+}
+
+/**
+ * Mongo hands Buffer fields back as a BSON Binary when the query is lean: the
+ * bytes are inside but `Buffer.isBuffer()` is false, so Express would serialize
+ * the value as JSON (base64) instead of sending the image.
+ */
+function toBuffer(value: unknown): Buffer {
+  if (Buffer.isBuffer(value)) return value;
+
+  const binary = value as
+    | { buffer?: Uint8Array; value?: () => Buffer | Uint8Array }
+    | null
+    | undefined;
+  if (!binary) return Buffer.alloc(0);
+
+  if (typeof binary.value === 'function') return Buffer.from(binary.value());
+  if (binary.buffer) return Buffer.from(binary.buffer);
+
+  return Buffer.alloc(0);
 }
