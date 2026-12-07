@@ -8,6 +8,7 @@ import { ChatModule } from './chat/chat.module';
 import { MessageModule } from './message/message.module';
 import { UserModule } from './user/user.module';
 import { ExceptionHandler } from './utils/exception/exception.handler';
+import { AtlasController } from './utils/atlas.controller';
 import { HealthController } from './utils/health.controller';
 import { WinstonLoggerModule } from './utils/winston/winston.module';
 import { UploadModule } from './upload/upload.module';
@@ -46,7 +47,7 @@ if (!mongoUri) {
     MessageModule,
     UploadModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AtlasController],
   providers: [
     {
       provide: APP_GUARD,
