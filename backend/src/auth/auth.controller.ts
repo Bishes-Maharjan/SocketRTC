@@ -36,12 +36,16 @@ export class AuthController {
     path: '/',
   };
 
-  // The same cookie WITHOUT `Partitioned`. Deploys before CHIPS stored `jwt`
-  // with no partition key, and while Chrome still allows third-party cookies
-  // it sends that stale copy *and* the partitioned one on the same request.
-  // cookie-parser keeps the first value it sees, so the old token shadows the
-  // new one: logging out only expired the partitioned copy and the user stayed
-  // signed in. Every login/logout now expires this legacy copy as well.
+  // The same cookie WITHOUT `Partitioned`, used only to delete the copy that
+  // deploys before CHIPS left behind. While Chrome allows third-party cookies
+  // it sends that stale unpartitioned `jwt` and the partitioned one together,
+  // and cookie-parser keeps the first value, so expiring only the partitioned
+  // copy left the user signed in (logout looked broken).
+  //
+  // Login intentionally does NOT delete this legacy copy: a browser that
+  // ignores `Partitioned` (Safari today) stores the login in the unpartitioned
+  // cookie, so deleting it right after writing it would sign those users out
+  // immediately.
   private unpartitionedCookieSetting: CookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -50,21 +54,15 @@ export class AuthController {
     path: '/',
   };
 
-  private writeAuthCookie(res: Response, token: string) {
-    res.cookie('jwt', token, this.cookieSetting);
-    // Only partitioned in production, so there is nothing else to clean up
+  private clearAuthCookie(res: Response) {
+    res.clearCookie('jwt', this.cookieSetting);
+    // Only partitioned in production, so there is nothing else to clear
     // locally, where both settings are identical.
     if (this.cookieSetting.partitioned) {
       res.clearCookie('jwt', this.unpartitionedCookieSetting);
     }
   }
 
-  private clearAuthCookie(res: Response) {
-    res.clearCookie('jwt', this.cookieSetting);
-    if (this.cookieSetting.partitioned) {
-      res.clearCookie('jwt', this.unpartitionedCookieSetting);
-    }
-  }
   @UseGuards(AuthGuard('google'))
   @HttpCode(200)
   @Get('google')
@@ -125,7 +123,7 @@ export class AuthController {
   async signup(@Body() userDto: SignUpDTO, @Res() res: Response) {
     const token = await this.authService.signup(userDto);
 
-    this.writeAuthCookie(res, token);
+    res.cookie('jwt', token, this.cookieSetting);
 
     return res.status(201).json({ token, success: true });
   }
@@ -136,7 +134,7 @@ export class AuthController {
   async signin(@Body() userDto: SignInDTO, @Res() res: Response) {
     const token = await this.authService.signin(userDto);
 
-    this.writeAuthCookie(res, token);
+    res.cookie('jwt', token, this.cookieSetting);
 
     return res.status(201).json({ token, success: true });
   }
@@ -147,6 +145,8 @@ export class AuthController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Logout' })
   logout(@Res() res: Response) {
+    // Expires both the partitioned cookie and any pre-CHIPS unpartitioned one,
+    // otherwise the survivor keeps the user signed in.
     this.clearAuthCookie(res);
     return res
       .status(200)
@@ -183,7 +183,7 @@ export class AuthController {
   @ApiOperation({ summary: 'cookie redirect for oauth' })
   setCookie(@Body() body: { token: string }, @Res() res: Response) {
     const { token } = body;
-    if (token) this.writeAuthCookie(res, token);
+    if (token) res.cookie('jwt', token, this.cookieSetting);
     return res
       .status(200)
       .json({ success: true, message: 'Successfully Logged in' });
