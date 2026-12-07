@@ -36,30 +36,21 @@ export class AuthController {
     path: '/',
   };
 
-  // The same cookie WITHOUT `Partitioned`, used only to delete the copy that
-  // deploys before CHIPS left behind. While Chrome allows third-party cookies
-  // it sends that stale unpartitioned `jwt` and the partitioned one together,
-  // and cookie-parser keeps the first value, so expiring only the partitioned
-  // copy left the user signed in (logout looked broken).
-  //
-  // Login intentionally does NOT delete this legacy copy: a browser that
-  // ignores `Partitioned` (Safari today) stores the login in the unpartitioned
-  // cookie, so deleting it right after writing it would sign those users out
-  // immediately.
-  private unpartitionedCookieSetting: CookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    maxAge: 24 * 60 * 60 * 1000,
-    path: '/',
-  };
-
   private clearAuthCookie(res: Response) {
     res.clearCookie('jwt', this.cookieSetting);
-    // Only partitioned in production, so there is nothing else to clear
-    // locally, where both settings are identical.
+    // A deploy before CHIPS stored `jwt` without a partition key. While Chrome
+    // allows third-party cookies it sends that stale copy and the partitioned
+    // one on the same request, and cookie-parser keeps the first value, so
+    // expiring only the partitioned copy left the user signed in.
+    //
+    // The unpartitioned options are `cookieSetting` with `partitioned: false`
+    // (which serialises to no `Partitioned` attribute at all) so the two can
+    // never drift apart. In development there is no partition to begin with,
+    // hence the guard. Only logout does this: a browser that ignores
+    // `Partitioned` (Safari today) stores the login in the unpartitioned
+    // cookie, so clearing it while logging in would sign those users out.
     if (this.cookieSetting.partitioned) {
-      res.clearCookie('jwt', this.unpartitionedCookieSetting);
+      res.clearCookie('jwt', { ...this.cookieSetting, partitioned: false });
     }
   }
 
