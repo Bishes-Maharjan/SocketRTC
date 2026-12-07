@@ -26,6 +26,12 @@ export class AuthController {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    // CHIPS. The frontend (vercel.app) and API (onrender.com) are different
+    // sites, so this is a third-party cookie and Chrome silently drops it when
+    // third-party cookies are blocked. A partitioned cookie is exempt from
+    // those restrictions and is double-keyed to the top-level site. Browsers
+    // without CHIPS support ignore the attribute and behave as before.
+    partitioned: process.env.NODE_ENV === 'production',
     maxAge: 24 * 60 * 60 * 1000,
     path: '/',
   };
