@@ -4,7 +4,7 @@ import { ChatRoom, Message } from "@/interfaces/allInterface";
 import { getRoomMessageWithItsUnreadCount, getSupportedLanguages } from "@/lib/apis/chat.api";
 import { formatMessageTime, getImage } from "@/lib/utils";
 import { useChatStore } from "@/stores/useChatStore";
-import { ChevronDownIcon, Languages, LoaderIcon, Video } from "lucide-react";
+import { ChevronDownIcon, Languages, LoaderIcon, MenuIcon, Video } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,7 +12,14 @@ import toast from "react-hot-toast";
 import { MessageBubble } from "./MessageBubble";
 import { TypingIndicator } from "./TypingIndicator";
 
-export function ChatWindow({ chat }: { chat: ChatRoom }) {
+export function ChatWindow({
+  chat,
+  onOpenSidebar,
+}: {
+  chat: ChatRoom;
+  /** Reveals the chat list drawer; only rendered on small screens. */
+  onOpenSidebar?: () => void;
+}) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -350,8 +357,16 @@ export function ChatWindow({ chat }: { chat: ChatRoom }) {
     <>
       {/* Chat Header */}
       <div className="p-4 bg-base-100 border-b border-base-300 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <button
+            onClick={onOpenSidebar}
+            className="btn btn-ghost btn-sm -ml-2 shrink-0 lg:hidden"
+            aria-label="Open chat list"
+            title="Chats"
+          >
+            <MenuIcon className="size-5" />
+          </button>
+          <div className="relative w-10 h-10 rounded-full shrink-0 overflow-hidden">
             {chat.members.image ? (
               <Image
                 src={getImage(chat.members.image)}

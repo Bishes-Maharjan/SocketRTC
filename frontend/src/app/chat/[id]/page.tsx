@@ -6,6 +6,7 @@ import { useSocket } from "@/hooks/useSocket";
 import { ChatRoom, Message } from "@/interfaces/allInterface";
 import { getAllChats } from "@/lib/apis/chat.api";
 import { useChatStore } from "@/stores/useChatStore";
+import { MenuIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -25,6 +26,9 @@ export default function ChatPage({ params }: ChatPageProps) {
   const selectedChatRef = useRef<ChatRoom | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // Below lg the chat list is a drawer that starts closed, so the conversation
+  // gets the full width on a phone. At lg and up it is a static column again.
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { socket, isConnected } = useSocket();
   
   // Zustand store
@@ -221,12 +225,31 @@ export default function ChatPage({ params }: ChatPageProps) {
   return (
     <>
       <Toaster />
-      <div className="flex h-[calc(100vh-4rem)] bg-base-200">
-        <div className="w-96 bg-base-100 border-r border-base-300 flex flex-col">
+      <div className="relative flex h-[calc(100vh-4rem)] bg-base-200">
+        {/* Tapping the dimmed area closes the drawer */}
+        {isSidebarOpen && (
+          <div
+            className="absolute inset-0 z-20 bg-black/40 lg:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+          />
+        )}
+
+        <div
+          className={`${
+            isSidebarOpen ? "flex" : "hidden"
+          } lg:flex absolute inset-y-0 left-0 z-30 w-80 max-w-[85vw] lg:static lg:z-auto lg:w-96 lg:max-w-none bg-base-100 border-r border-base-300 flex-col`}
+        >
 
         {/* Header */}
-        <div className="p-4 bg-base-200 border-b border-base-300">
+        <div className="p-4 bg-base-200 border-b border-base-300 flex items-center justify-between">
           <h1 className="text-xl font-semibold text-base-content">Chats</h1>
+          <button
+            className="btn btn-ghost btn-sm lg:hidden"
+            aria-label="Close chat list"
+            onClick={() => setIsSidebarOpen(false)}
+          >
+            <XIcon className="size-5" />
+          </button>
         </div>
 
         {/* Chat List */}
@@ -253,6 +276,7 @@ export default function ChatPage({ params }: ChatPageProps) {
                   isTyping={isChatTyping(chat._id)}
                   onClick={() => {
                     router.push(`/chat/${chat._id}`);
+                    setIsSidebarOpen(false);
                   }}
                 />
               ))}
@@ -270,11 +294,21 @@ export default function ChatPage({ params }: ChatPageProps) {
   
 
       {/* Right Panel - Chat Window */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         {selectedChat ? (
-          <ChatWindow chat={selectedChat} />
+          <ChatWindow
+            chat={selectedChat}
+            onOpenSidebar={() => setIsSidebarOpen(true)}
+          />
         ) : (
-          <div className="flex-1 flex items-center justify-center bg-base-200">
+          <div className="relative flex-1 flex items-center justify-center bg-base-200">
+            <button
+              className="btn btn-ghost btn-sm absolute left-3 top-3 lg:hidden"
+              aria-label="Open chat list"
+              onClick={() => setIsSidebarOpen(true)}
+            >
+              <MenuIcon className="size-5" />
+            </button>
             <div className="text-center">
               <div className="text-6xl mb-4">💬</div>
               <h2 className="text-2xl font-semibold text-base-content mb-2">
