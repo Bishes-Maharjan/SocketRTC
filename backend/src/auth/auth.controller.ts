@@ -35,6 +35,36 @@ export class AuthController {
     maxAge: 24 * 60 * 60 * 1000,
     path: '/',
   };
+
+  // The same cookie WITHOUT `Partitioned`. Deploys before CHIPS stored `jwt`
+  // with no partition key, and while Chrome still allows third-party cookies
+  // it sends that stale copy *and* the partitioned one on the same request.
+  // cookie-parser keeps the first value it sees, so the old token shadows the
+  // new one: logging out only expired the partitioned copy and the user stayed
+  // signed in. Every login/logout now expires this legacy copy as well.
+  private unpartitionedCookieSetting: CookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 24 * 60 * 60 * 1000,
+    path: '/',
+  };
+
+  private writeAuthCookie(res: Response, token: string) {
+    res.cookie('jwt', token, this.cookieSetting);
+    // Only partitioned in production, so there is nothing else to clean up
+    // locally, where both settings are identical.
+    if (this.cookieSetting.partitioned) {
+      res.clearCookie('jwt', this.unpartitionedCookieSetting);
+    }
+  }
+
+  private clearAuthCookie(res: Response) {
+    res.clearCookie('jwt', this.cookieSetting);
+    if (this.cookieSetting.partitioned) {
+      res.clearCookie('jwt', this.unpartitionedCookieSetting);
+    }
+  }
   @UseGuards(AuthGuard('google'))
   @HttpCode(200)
   @Get('google')
@@ -95,7 +125,7 @@ export class AuthController {
   async signup(@Body() userDto: SignUpDTO, @Res() res: Response) {
     const token = await this.authService.signup(userDto);
 
-    res.cookie('jwt', token, this.cookieSetting);
+    this.writeAuthCookie(res, token);
 
     return res.status(201).json({ token, success: true });
   }
@@ -106,7 +136,7 @@ export class AuthController {
   async signin(@Body() userDto: SignInDTO, @Res() res: Response) {
     const token = await this.authService.signin(userDto);
 
-    res.cookie('jwt', token, this.cookieSetting);
+    this.writeAuthCookie(res, token);
 
     return res.status(201).json({ token, success: true });
   }
@@ -117,7 +147,7 @@ export class AuthController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Logout' })
   logout(@Res() res: Response) {
-    res.clearCookie('jwt', this.cookieSetting);
+    this.clearAuthCookie(res);
     return res
       .status(200)
       .json({ success: true, message: 'Successfully Logged out' });
@@ -153,7 +183,7 @@ export class AuthController {
   @ApiOperation({ summary: 'cookie redirect for oauth' })
   setCookie(@Body() body: { token: string }, @Res() res: Response) {
     const { token } = body;
-    if (token) res.cookie('jwt', token, this.cookieSetting);
+    if (token) this.writeAuthCookie(res, token);
     return res
       .status(200)
       .json({ success: true, message: 'Successfully Logged in' });
